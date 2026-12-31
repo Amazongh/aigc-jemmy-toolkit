@@ -1,0 +1,653 @@
+<Window x:Class="JemmyWidget.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="捷咪桌面小挂件"
+        Width="390"
+        Height="560"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        AllowDrop="True"
+        DragOver="Window_DragOver"
+        Drop="Window_Drop"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+
+    <!-- Root Grid has NO Background brush so empty space is 100% OS click-through -->
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ==================== LIGHTWEIGHT MINI TOAST (Head-rub / Fish / Alerts) ==================== -->
+        <Border x:Name="MiniToastPill"
+                Grid.Row="0"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Margin="14,0,18,6"
+                Background="#F5FFFFFF"
+                BorderBrush="#D8B4FE"
+                BorderThickness="1.3"
+                CornerRadius="14"
+                Padding="11,6"
+                Visibility="Collapsed"
+                Opacity="0"
+                IsHitTestVisible="False">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.18" Color="#4C1D95"/>
+            </Border.Effect>
+            <TextBlock x:Name="MiniToastText"
+                       Text="呼噜呼噜~ ♥"
+                       FontSize="11.5"
+                       FontWeight="SemiBold"
+                       Foreground="#6B21A8"
+                       MaxWidth="260"
+                       TextWrapping="Wrap"/>
+        </Border>
+
+        <!-- ==================== THOUGHT / SPEECH BUBBLE (4-PAGE INTERACTIVE) ==================== -->
+        <Grid x:Name="BubbleHost"
+              Grid.Row="0"
+              HorizontalAlignment="Right"
+              VerticalAlignment="Bottom"
+              Margin="10,8,14,4"
+              Visibility="Collapsed"
+              Opacity="0"
+              RenderTransformOrigin="0.82,1.0">
+            <Grid.RenderTransform>
+                <TransformGroup>
+                    <ScaleTransform x:Name="BubbleScale" ScaleX="0.88" ScaleY="0.88"/>
+                    <TranslateTransform x:Name="BubbleTranslate" Y="10"/>
+                </TransformGroup>
+            </Grid.RenderTransform>
+
+            <StackPanel Width="356">
+                <!-- Main pearl-white bubble card -->
+                <Border x:Name="BubbleCard"
+                        Background="#FDFCFF"
+                        BorderBrush="#D4C6FA"
+                        BorderThickness="1.5"
+                        CornerRadius="18"
+                        Padding="13,10,13,10"
+                        MouseLeftButtonDown="BubbleCard_MouseLeftButtonDown">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="18" ShadowDepth="4" Direction="270" Opacity="0.20" Color="#281C54"/>
+                    </Border.Effect>
+
+                    <StackPanel>
+                        <!-- Header row: Status badge + Title + Close -->
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Status pill -->
+                            <Border x:Name="StatusBadge"
+                                    Grid.Column="0"
+                                    Background="#EBF3FF"
+                                    CornerRadius="9"
+                                    Padding="7,2"
+                                    Margin="0,0,6,0"
+                                    VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse x:Name="StatusDot"
+                                             Width="7" Height="7"
+                                             Fill="#3B82F6"
+                                             Margin="0,0,5,0"
+                                             VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="StatusBadgeText"
+                                               Text="算力全开中"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"
+                                               Foreground="#1D4ED8"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Header title -->
+                            <TextBlock x:Name="BubbleTitleText"
+                                       Grid.Column="1"
+                                       Text="当前对话"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="#1E293B"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center"/>
+
+                            <!-- Close button -->
+                            <Button Grid.Column="2"
+                                    Content="×"
+                                    Width="20" Height="20"
+                                    FontSize="13"
+                                    Foreground="#94A3B8"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    Click="CloseBubble_Click"
+                                    ToolTip="收起泡泡"/>
+                        </Grid>
+
+                        <!-- Clickable 4-Page Mini Navigation Bar -->
+                        <Grid x:Name="TabBarGrid" Margin="0,0,0,7">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="TabBtn1" Grid.Column="0" Content="📡 状态" Margin="0,0,3,0" Style="{StaticResource BubbleChipBtn}" Click="TabBtn1_Click"/>
+                            <Button x:Name="TabBtn2" Grid.Column="1" Content="🧠 脑内" Margin="1.5,0,1.5,0" Style="{StaticResource BubbleChipBtn}" Click="TabBtn2_Click"/>
+                            <Button x:Name="TabBtn3" Grid.Column="2" Content="📊 战绩" Margin="1.5,0,1.5,0" Style="{StaticResource BubbleChipBtn}" Click="TabBtn3_Click"/>
+                            <Button x:Name="TabBtn4" Grid.Column="3" Content="🐾 养猫" Margin="3,0,0,0" Style="{StaticResource BubbleChipBtn}" Click="TabBtn4_Click"/>
+                        </Grid>
+
+                        <!-- ==================== STAGE 1: LIVE ACTIVITY + QUICK BAR ==================== -->
+                        <StackPanel x:Name="Stage1Panel" Visibility="Visible">
+                            <TextBlock x:Name="ActivitySummaryText"
+                                       Text="正在读取实时状态..."
+                                       FontSize="12.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="#0F172A"
+                                       TextWrapping="Wrap"
+                                       LineHeight="18"
+                                       Margin="0,0,0,6"/>
+
+                            <!-- Focus box -->
+                            <Border x:Name="FocusBox"
+                                    Background="#F5F3FF"
+                                    BorderBrush="#DDD6FE"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="8,5"
+                                    Margin="0,0,0,6"
+                                    Visibility="Collapsed">
+                                <TextBlock x:Name="FocusText"
+                                           FontSize="11.5"
+                                           Foreground="#334155"
+                                           TextWrapping="Wrap"
+                                           LineHeight="16.5"/>
+                            </Border>
+
+                            <!-- Steps progress bar -->
+                            <StackPanel x:Name="StepsBox" Margin="0,0,0,6" Visibility="Collapsed">
+                                <Grid Margin="0,0,0,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="StepsLabelText"
+                                               Grid.Column="0"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"
+                                               Foreground="#475569"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="StepsRatioText"
+                                               Grid.Column="1"
+                                               Margin="8,0,0,0"
+                                               HorizontalAlignment="Right"
+                                               FontSize="10.5"
+                                               FontWeight="Bold"
+                                               Foreground="#7C3AED"/>
+                                </Grid>
+                                <Border Height="5" CornerRadius="2.5" Background="#E2E8F0" ClipToBounds="True">
+                                    <Border x:Name="StepsBarFill"
+                                            HorizontalAlignment="Left"
+                                            Width="0"
+                                            CornerRadius="2.5">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                <GradientStop Color="#8B5CF6" Offset="0"/>
+                                                <GradientStop Color="#EC4899" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                    </Border>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- Latest Tool Pill -->
+                            <Border x:Name="ToolBox"
+                                    Background="#F8FAFC"
+                                    BorderBrush="#E2E8F0"
+                                    BorderThickness="1"
+                                    CornerRadius="9"
+                                    Padding="8,5"
+                                    Margin="0,0,0,5"
+                                    Visibility="Collapsed">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0"
+                                            Background="#EDE9FE"
+                                            CornerRadius="6"
+                                            Padding="5,1"
+                                            Margin="0,0,6,0"
+                                            VerticalAlignment="Center">
+                                        <TextBlock x:Name="ToolBadgeText"
+                                                   Text="工具"
+                                                   FontSize="10.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#5B21B6"/>
+                                    </Border>
+                                    <TextBlock x:Name="ToolTitleText"
+                                               Grid.Column="1"
+                                               FontSize="11.5"
+                                               Foreground="#334155"
+                                               TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="ToolStateText"
+                                               Grid.Column="2"
+                                               FontSize="10.5"
+                                               Foreground="#64748B"
+                                               Margin="6,0,0,0"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Extra status row (subagents / multi-running) -->
+                            <TextBlock x:Name="ExtraMetaText"
+                                       FontSize="10.5"
+                                       Foreground="#7C3AED"
+                                       TextWrapping="Wrap"
+                                       Margin="2,0,0,5"
+                                       Visibility="Collapsed"/>
+
+                            <!-- Compact Quick-Action Toolbar -->
+                            <WrapPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                <Button Content="🖐 撸猫" Margin="0,0,4,3" Style="{StaticResource BubbleChipBtn}" Click="ManualPet_Click"/>
+                                <Button x:Name="QuickPomoBtn" Content="🍅 专注25分" Margin="0,0,4,3" Style="{StaticResource BubbleChipBtn}" Click="QuickPomo_Click"/>
+                                <Button Content="🐟 喂鱼干" Margin="0,0,4,3" Style="{StaticResource BubbleChipBtn}" Click="QuickFeedFish_Click"/>
+                                <Button Content="📂 工作区" Margin="0,0,4,3" Style="{StaticResource BubbleChipBtn}" Click="OpenWorkspace_Click"/>
+                                <Button Content="↗ 唤起AG" Margin="0,0,0,3" Style="{StaticResource BubbleChipBtn}" Click="FocusAntigravity_Click"/>
+                            </WrapPanel>
+                        </StackPanel>
+
+                        <!-- ==================== STAGE 2: THINKING OS & CONVERSATIONS ==================== -->
+                        <StackPanel x:Name="Stage2Panel" Visibility="Collapsed">
+                            <Border Background="#F5F3FF"
+                                    BorderBrush="#DDD6FE"
+                                    BorderThickness="1"
+                                    CornerRadius="11"
+                                    Padding="9,7"
+                                    Margin="0,0,0,7">
+                                <StackPanel>
+                                    <TextBlock Text="🧠 刚才脑内 OS"
+                                               FontSize="10.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="#6D28D9"
+                                               Margin="0,0,0,3"/>
+                                    <TextBlock x:Name="ThoughtPreviewText"
+                                               Text="脑袋放空中，还没冒新念头~"
+                                               FontSize="11.5"
+                                               Foreground="#3B0764"
+                                               TextWrapping="Wrap"
+                                               LineHeight="16.5"
+                                               MaxHeight="72"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                           Text="📡 最近对话（点击可切换盯梢）"
+                                           FontSize="10.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="#64748B"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center"/>
+                                <Button x:Name="AutoFollowConvBtn"
+                                        Grid.Column="1"
+                                        Margin="8,0,0,0"
+                                        Content="自动跟随最新"
+                                        Style="{StaticResource BubbleChipBtn}"
+                                        HorizontalAlignment="Right"
+                                        Visibility="Collapsed"
+                                        Click="AutoFollowConv_Click"/>
+                            </Grid>
+
+                            <StackPanel x:Name="ConvListPanel"/>
+                        </StackPanel>
+
+                        <!-- ==================== STAGE 3: TODAY AI STATS + PC LOAD + STICKY NOTE ==================== -->
+                        <StackPanel x:Name="Stage3Panel" Visibility="Collapsed">
+                            <!-- Today AI battle stats -->
+                            <Grid Margin="0,0,0,7">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Background="#F5F3FF" BorderBrush="#DDD6FE" BorderThickness="1" CornerRadius="10" Padding="6,5" Margin="0,0,4,0">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <TextBlock x:Name="StatConvsText" Text="0" FontSize="15" FontWeight="Bold" Foreground="#6D28D9" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="今日对话" FontSize="10" Foreground="#64748B" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="1" Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="10" Padding="6,5" Margin="2,0,2,0">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <TextBlock x:Name="StatToolsText" Text="0" FontSize="15" FontWeight="Bold" Foreground="#2563EB" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="工具调用" FontSize="10" Foreground="#64748B" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="2" Background="#FDF2F8" BorderBrush="#FBCFE8" BorderThickness="1" CornerRadius="10" Padding="6,5" Margin="4,0,0,0">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <TextBlock x:Name="StatTokensText" Text="0" FontSize="15" FontWeight="Bold" Foreground="#BE185D" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="输出Token" FontSize="10" Foreground="#64748B" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <!-- Real-time PC Hardware Radar (CPU & RAM) -->
+                            <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="11" Padding="9,7" Margin="0,0,0,7">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="💻 本机 CPU 占用" FontSize="10.8" FontWeight="SemiBold" Foreground="#475569" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock x:Name="CpuValText" Grid.Column="1" Margin="8,0,0,0" Text="0%" HorizontalAlignment="Right" FontSize="10.8" FontWeight="Bold" Foreground="#2563EB"/>
+                                    </Grid>
+                                    <Border Height="5" CornerRadius="2.5" Background="#E2E8F0" ClipToBounds="True" Margin="0,0,0,6">
+                                        <Border x:Name="CpuBarFill" HorizontalAlignment="Left" Width="10" CornerRadius="2.5" Background="#3B82F6"/>
+                                    </Border>
+
+                                    <Grid Margin="0,0,0,3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="🧠 内存（防炸雷达）" ToolTip="实时监控内存负载，超过 85% 提醒 AE/PR 渲染注意留余量" FontSize="10.8" FontWeight="SemiBold" Foreground="#475569" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock x:Name="MemValText" Grid.Column="1" Margin="8,0,0,0" Text="0/0 GB (0%)" HorizontalAlignment="Right" FontSize="10.8" FontWeight="Bold" Foreground="#7C3AED"/>
+                                    </Grid>
+                                    <Border Height="5" CornerRadius="2.5" Background="#E2E8F0" ClipToBounds="True">
+                                        <Border x:Name="MemBarFill" HorizontalAlignment="Left" Width="10" CornerRadius="2.5" Background="#8B5CF6"/>
+                                    </Border>
+                                    <TextBlock x:Name="MemWarnText"
+                                               Text="⚠️ 内存偏高啦老大，跑 AE/PR 渲染注意留余量喵！"
+                                               FontSize="10.2"
+                                               Foreground="#DC2626"
+                                               FontWeight="SemiBold"
+                                               TextWrapping="Wrap"
+                                               Margin="0,4,0,0"
+                                               Visibility="Collapsed"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Lightweight Sticky Note -->
+                            <Border Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="10" Padding="8,6">
+                                <StackPanel>
+                                    <TextBlock Text="📝 随手防忘便签（失焦自动保存）" FontSize="10.2" FontWeight="SemiBold" Foreground="#92400E" Margin="0,0,0,3"/>
+                                    <TextBox x:Name="QuickNoteBox"
+                                             FontSize="11.5"
+                                             Foreground="#78350F"
+                                             Background="Transparent"
+                                             BorderThickness="0"
+                                             AcceptsReturn="False"
+                                             TextWrapping="Wrap"
+                                             MaxLength="90"
+                                             LostFocus="QuickNoteBox_LostFocus"
+                                             KeyDown="QuickNoteBox_KeyDown"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ==================== STAGE 4: PET CARE, FISH FEEDING & AFFECTION ==================== -->
+                        <StackPanel x:Name="Stage4Panel" Visibility="Collapsed">
+                            <!-- Affection Level Card -->
+                            <Border Background="#FFF5F9" BorderBrush="#FBCFE8" BorderThickness="1" CornerRadius="11" Padding="9,7" Margin="0,0,0,6">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="PetLevelText" Grid.Column="0" Text="Lv.1 新晋老大" FontSize="11.8" FontWeight="Bold" Foreground="#9D174D" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock x:Name="PetXpText" Grid.Column="1" Margin="8,0,0,0" Text="好感 10" HorizontalAlignment="Right" FontSize="10.8" FontWeight="SemiBold" Foreground="#DB2777"/>
+                                    </Grid>
+                                    <Border Height="6" CornerRadius="3" Background="#FCE7F3" ClipToBounds="True" Margin="0,0,0,4">
+                                        <Border x:Name="PetXpBarFill" HorizontalAlignment="Left" Width="30" CornerRadius="3">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                    <GradientStop Color="#EC4899" Offset="0"/>
+                                                    <GradientStop Color="#A855F7" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                        </Border>
+                                    </Border>
+                                    <TextBlock x:Name="PetStatsText" Text="累计撸猫 0 次 · 今日投喂 0 条小鱼干" FontSize="10.2" Foreground="#9D174D" Opacity="0.82" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Quote Card -->
+                            <Border Background="#FAF5FF" BorderBrush="#E9D5FF" BorderThickness="1" CornerRadius="11" Padding="9,8" Margin="0,0,0,6">
+                                <TextBlock x:Name="PetQuoteText"
+                                           Text="呼噜呼噜~被戳得好开心喵！"
+                                           FontSize="12"
+                                           Foreground="#581C87"
+                                           TextWrapping="Wrap"
+                                           LineHeight="18"/>
+                            </Border>
+
+                            <!-- Fun Action Buttons (Full Multi-Frame Animation Stage) -->
+                            <WrapPanel Orientation="Horizontal">
+                                <Button Content="🖐 撸猫" Margin="0,0,4,3" Style="{StaticResource BubbleChipBtn}" Click="ManualPet_Click"/>
+                                <Button Content="🐟 啃鱼干" Margin="0,0,4,3" Style="{StaticResource BubbleChipBtn}" Click="QuickFeedFish_Click"/>
+                                <Button Content="🚶 散步" Margin="0,0,4,3" Style="{StaticResource BubbleChipBtn}" Click="TriggerWalkNow_Click"/>
+                                <Button Content="🥱 抱尾睡" Margin="0,0,4,3" Style="{StaticResource BubbleChipBtn}" Click="TriggerSleepNow_Click"/>
+                                <Button Content="✨ 蹦跳" Margin="0,0,0,3" Style="{StaticResource BubbleChipBtn}" Click="TriggerFunTrick_Click"/>
+                            </WrapPanel>
+                        </StackPanel>
+
+                        <!-- ==================== COMPLETION / TIMER ALERT PANEL ==================== -->
+                        <StackPanel x:Name="DonePanel" Visibility="Collapsed">
+                            <TextBlock x:Name="DoneHeadlineText"
+                                       Text="🎉 活干完啦，快回来验收~"
+                                       FontSize="13"
+                                       FontWeight="Bold"
+                                       Foreground="#047857"
+                                       Margin="0,0,0,5"/>
+                            <Border Background="#ECFDF5"
+                                    BorderBrush="#A7F3D0"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="9,6"
+                                    Margin="0,0,0,6">
+                                <TextBlock x:Name="DoneSummaryText"
+                                           FontSize="11.5"
+                                           Foreground="#065F46"
+                                           TextWrapping="Wrap"
+                                           LineHeight="17"
+                                           MaxHeight="72"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </Border>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="查看详情"
+                                        Style="{StaticResource BubbleChipBtn}"
+                                        Margin="0,0,6,0"
+                                        Click="DoneInspect_Click"/>
+                                <Button Content="切回 Antigravity"
+                                        Style="{StaticResource BubbleChipBtn}"
+                                        Click="FocusAntigravity_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Subtle footer hint -->
+                        <TextBlock x:Name="FooterHintText"
+                                   Text="来回揉头可撸猫 · Alt+J 老板键秒隐/秒现"
+                                   FontSize="10"
+                                   Foreground="#94A3B8"
+                                   TextWrapping="Wrap"
+                                   Margin="2,5,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Classic adorable thought-bubble trailing dots -->
+                <Canvas x:Name="ThoughtDotsCanvas" Height="22" Width="80" HorizontalAlignment="Right" Margin="0,1,34,0">
+                    <Ellipse Canvas.Left="44" Canvas.Top="2" Width="11" Height="11"
+                             Fill="#FDFCFF" Stroke="#D4C6FA" StrokeThickness="1.4">
+                        <Ellipse.Effect>
+                            <DropShadowEffect BlurRadius="4" ShadowDepth="1" Opacity="0.14" Color="#281C54"/>
+                        </Ellipse.Effect>
+                    </Ellipse>
+                    <Ellipse Canvas.Left="54" Canvas.Top="14" Width="7" Height="7"
+                             Fill="#FDFCFF" Stroke="#D4C6FA" StrokeThickness="1.3"/>
+                </Canvas>
+            </StackPanel>
+        </Grid>
+
+        <!-- ==================== JEMMY CHARACTER STAGE ==================== -->
+        <Grid x:Name="CharacterHost"
+              Grid.Row="1"
+              HorizontalAlignment="Right"
+              VerticalAlignment="Bottom"
+              Margin="14,0,14,10"
+              MouseEnter="CharacterHost_MouseEnter"
+              MouseLeave="CharacterHost_MouseLeave">
+
+            <!-- Floating particle layer (hearts, 4-color stars, Zzz, code symbols, fish treats) -->
+            <Canvas x:Name="ParticlesCanvas"
+                    Width="200" Height="200"
+                    IsHitTestVisible="False"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,0,14"/>
+
+            <!-- Compact Pomodoro Countdown Pill (only visible while focus timer is active) -->
+            <Border x:Name="PomoFloatingPill"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Top"
+                    Margin="0,-24,0,0"
+                    Background="#F2FFF1F2"
+                    BorderBrush="#FDA4AF"
+                    BorderThickness="1.2"
+                    CornerRadius="11"
+                    Padding="8,2"
+                    Cursor="Hand"
+                    Visibility="Collapsed"
+                    ToolTip="点击暂停或右键取消专注钟"
+                    MouseLeftButtonDown="PomoFloatingPill_MouseLeftButtonDown">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="8" ShadowDepth="1" Opacity="0.16" Color="#9F1239"/>
+                </Border.Effect>
+                <TextBlock x:Name="PomoFloatingText"
+                           Text="🍅 25:00"
+                           FontSize="10.8"
+                           FontWeight="Bold"
+                           Foreground="#BE123C"/>
+            </Border>
+
+            <!-- Avatar interactive box with multi-layer living animation transforms -->
+            <Grid x:Name="AvatarBox"
+                  Width="144" Height="144"
+                  Cursor="Hand"
+                  RenderTransformOrigin="0.5,1.0"
+                  MouseEnter="AvatarOrToolbar_MouseEnter"
+                  MouseLeave="AvatarOrToolbar_MouseLeave"
+                  MouseWheel="Avatar_MouseWheel"
+                  MouseLeftButtonDown="Avatar_MouseLeftButtonDown"
+                  MouseMove="Avatar_MouseMove"
+                  MouseLeftButtonUp="Avatar_MouseLeftButtonUp"
+                  MouseRightButtonUp="Avatar_MouseRightButtonUp">
+                <Grid.RenderTransform>
+                    <TransformGroup>
+                        <!-- Q-bounce squish & hop stretch anchored at feet (0.5, 1.0) -->
+                        <ScaleTransform x:Name="SquishScale" ScaleX="1" ScaleY="1"/>
+                        <!-- Pendulum drag swing, head tilt & purr sway -->
+                        <RotateTransform x:Name="SwingRotate" Angle="0"/>
+                        <!-- Idle float, happy hop & rapid-poke shy shake -->
+                        <TranslateTransform x:Name="IdleFloatTransform" X="0" Y="0"/>
+                    </TransformGroup>
+                </Grid.RenderTransform>
+
+                <!-- Subtle shy blush glow aura behind cheeks when rapidly poked -->
+                <Ellipse x:Name="ShyBlushAura"
+                         Width="88" Height="56"
+                         VerticalAlignment="Center"
+                         HorizontalAlignment="Center"
+                         Margin="0,-16,0,0"
+                         Opacity="0"
+                         IsHitTestVisible="False">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#88FF4D8D" Offset="0"/>
+                            <GradientStop Color="#00FF4D8D" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+
+                <!-- Sprite image (supports static PNG & animated GIF, flips cleanly when facing left/walking) -->
+                <Image x:Name="AvatarImage"
+                       Stretch="Uniform"
+                       RenderOptions.BitmapScalingMode="HighQuality"
+                       RenderTransformOrigin="0.5,0.5">
+                    <Image.RenderTransform>
+                        <ScaleTransform x:Name="FlipScale" ScaleX="1" ScaleY="1"/>
+                    </Image.RenderTransform>
+                    <Image.Effect>
+                        <DropShadowEffect BlurRadius="12" ShadowDepth="3" Direction="270" Opacity="0.22" Color="#1E2542"/>
+                    </Image.Effect>
+                </Image>
+
+                <!-- Tiny live working / waiting gem badge -->
+                <Border x:Name="LiveStateOrb"
+                        Width="14" Height="14"
+                        CornerRadius="7"
+                        Background="#8B5CF6"
+                        BorderBrush="#FFFFFF"
+                        BorderThickness="2"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Bottom"
+                        Margin="0,0,16,12"
+                        Visibility="Collapsed"
+                        IsHitTestVisible="False">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="8" ShadowDepth="0" Opacity="0.60" Color="#8B5CF6"/>
+                    </Border.Effect>
+                </Border>
+            </Grid>
+
+            <!-- Hover mini toolbar (- / + / ⋮) with continuous hit-zone bridge -->
+            <Border x:Name="HoverControls"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Margin="0,-8,-4,0"
+                    Padding="4,4,4,8"
+                    Background="#01000000"
+                    Opacity="0"
+                    IsHitTestVisible="False"
+                    MouseEnter="AvatarOrToolbar_MouseEnter"
+                    MouseLeave="AvatarOrToolbar_MouseLeave">
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="−"
+                            Style="{StaticResource MiniCircleBtn}"
+                            Margin="0,0,4,0"
+                            ToolTip="缩小挂件（也可 Ctrl+滚轮）"
+                            Click="ScaleDown_Click"/>
+                    <Button Content="+"
+                            Style="{StaticResource MiniCircleBtn}"
+                            Margin="0,0,4,0"
+                            ToolTip="放大挂件（也可 Ctrl+滚轮）"
+                            Click="ScaleUp_Click"/>
+                    <Button Content="⋮"
+                            Style="{StaticResource MiniCircleBtn}"
+                            ToolTip="挂件菜单（右键捷咪也可打开）"
+                            Click="OpenMenuBtn_Click"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

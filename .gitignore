@@ -1,0 +1,25 @@
+﻿# Binaries & build outputs
+bin/
+obj/
+dist/
+node_modules/
+.venv/
+__pycache__/
+
+# Local runtime state & caches
+pet_state.json
+translations-cache.json
+*.log
+*.tmp
+.env
+.env.*
+
+# Large media files
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.flac
+*.aep
+*.prproj
+*.psd

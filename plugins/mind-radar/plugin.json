@@ -1,0 +1,12 @@
+{
+  "name": "mind-radar",
+  "displayName": "思维与工作透视镜",
+  "version": "1.0.0",
+  "description": "紧凑型侧边栏实时监控面板：零打扰直观透视当前对话及后台对话的 AI 思维过程（Thinking）、工具调用链、步骤进度与后台任务日志。",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开思维透视镜看看当前对话的工作进度",
+    "不打扰后台对话，查看它现在跑到哪一步了",
+    "分析当前对话的 Token 消耗与工具调用耗时"
+  ]
+}

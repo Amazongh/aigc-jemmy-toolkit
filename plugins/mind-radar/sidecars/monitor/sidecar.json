@@ -1,0 +1,21 @@
+{
+  "command": "node",
+  "args": ["main.mjs"],
+  "restart_policy": "always",
+  "display_name": "思维与工作透视镜",
+  "description": "紧凑卡片式侧边栏面板，实时零打扰展示当前及后台对话的 AI 思维过程与工具执行轨迹。",
+  "has_web_ui": true,
+  "agent_permissions": {
+    "allows_user_interactions": false
+  },
+  "ui_config": {
+    "display_name": "思维透视镜",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "思维透视镜"
+      }
+    ]
+  }
+}

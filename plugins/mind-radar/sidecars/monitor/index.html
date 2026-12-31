@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>思维透视镜</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="radar-shell">
+    <!-- 顶部主卡片：完全对齐参考截图的紧凑暗色卡片质感 -->
+    <section class="card overview-card">
+      <div class="section-head">
+        <span class="section-label">思维与工作概览</span>
+        <span id="run-badge" class="run-badge idle">
+          <span class="pulse-dot"></span>
+          <span id="run-text">连接中</span>
+        </span>
+      </div>
+
+      <!-- 对话切换栏：默认当前对话，可零打扰切换任意后台对话 -->
+      <div class="conv-bar">
+        <select id="conv-select" class="conv-select" title="切换要观察的对话（只读零打扰）">
+          <option value="">正在加载对话列表…</option>
+        </select>
+        <button id="btn-back-current" class="ghost-btn hidden" title="切回当前所在对话">回当前</button>
+      </div>
+
+      <!-- 实时焦点条 -->
+      <div id="focus-row" class="focus-row hidden">
+        <span class="focus-icon">◎</span>
+        <span id="focus-text" class="focus-text"></span>
+      </div>
+
+      <!-- 紧凑五维指标行 -->
+      <div class="metrics-strip">
+        <div class="metric-cell">
+          <span class="m-label">思考链</span>
+          <span id="m-thoughts" class="m-val">0</span>
+        </div>
+        <div class="metric-cell">
+          <span class="m-label">工作步</span>
+          <span id="m-tools" class="m-val">0</span>
+        </div>
+        <div class="metric-cell" id="cell-ctx">
+          <span class="m-label">上下文</span>
+          <span id="m-ctx" class="m-val">0</span>
+        </div>
+        <div class="metric-cell" id="cell-total-tokens">
+          <span class="m-label">总Token</span>
+          <span id="m-total-tokens" class="m-val">0</span>
+        </div>
+        <div class="metric-cell">
+          <span class="m-label">模型</span>
+          <span id="m-model" class="m-val model-name">-</span>
+        </div>
+      </div>
+
+      <!-- 折叠栏 1：执行步骤清单 -->
+      <div id="steps-block" class="fold-section hidden">
+        <button id="steps-toggle" class="fold-header" type="button">
+          <span class="fold-title">步骤进度</span>
+          <span class="fold-right">
+            <span id="steps-count" class="fold-count">0/0</span>
+            <span id="steps-arrow" class="fold-arrow">▾</span>
+          </span>
+        </button>
+        <div id="steps-list" class="fold-body steps-list"></div>
+      </div>
+
+      <!-- 折叠栏 2：后台任务（模仿截图“后台任务 5 >”） -->
+      <div id="tasks-block" class="fold-section hidden">
+        <button id="tasks-toggle" class="fold-header" type="button">
+          <span class="fold-title">后台任务</span>
+          <span class="fold-right">
+            <span id="tasks-count" class="fold-count">0</span>
+            <span id="tasks-arrow" class="fold-arrow">▸</span>
+          </span>
+        </button>
+        <div id="tasks-list" class="fold-body tasks-list hidden"></div>
+      </div>
+    </section>
+
+    <!-- 下方主视图卡片：思维过程 & 工作过程实时流 -->
+    <section class="card stream-card">
+      <div class="stream-toolbar">
+        <div class="filter-pills" role="tablist">
+          <button class="pill active" data-filter="all" type="button">全部</button>
+          <button class="pill" data-filter="thought" type="button">🧠 思维</button>
+          <button class="pill" data-filter="tool" type="button">🛠️ 工作</button>
+        </div>
+        <div class="toolbar-right">
+          <button id="btn-zh-toggle" class="zh-toggle active" type="button" title="自动将英文思维推理与焦点翻译为中文（点击切换英文原文）">译·中</button>
+          <label class="meta-toggle" title="是否显示更新焦点/步骤等轻量内部调用">
+            <input id="chk-show-meta" type="checkbox" />
+            <span>状态步</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="timeline" class="timeline">
+        <div class="empty-hint">正在读取实时轨迹…</div>
+      </div>
+
+      <button id="btn-stick" class="stick-btn hidden" type="button">↓ 跟随最新动态</button>
+    </section>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
